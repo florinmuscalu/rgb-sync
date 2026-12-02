@@ -3,6 +3,11 @@
 All notable changes to this project are documented here.
 The format is based on Keep a Changelog, and this project uses Semantic Versioning (major.minor.patch).
 
+## [0.1.1] - 2026-12-02
+
+### Fixed
+- Signing out or shutting down now puts the mouse back to its own lighting, the same as Exit.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added
