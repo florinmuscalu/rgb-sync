@@ -6,6 +6,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 namespace RgbSync
 {
@@ -73,6 +74,15 @@ namespace RgbSync
             timeBeginPeriod(1);
             renderThread = new Thread(RenderLoop) { IsBackground = true, Name = "render" };
             renderThread.Start();
+
+            // Sign-out and shutdown close the app without Exit; restore the mouse then too.
+            SystemEvents.SessionEnding += OnSessionEnding;
+        }
+
+        void OnSessionEnding(object sender, SessionEndingEventArgs e)
+        {
+            Log("Session ending (" + e.Reason + ")");
+            ExitThread();
         }
 
         void SelectEffect(string name)
@@ -175,8 +185,13 @@ namespace RgbSync
             return CallNextHookEx(hook, code, wParam, lParam);
         }
 
+        bool exited;
+
         protected override void ExitThreadCore()
         {
+            if (exited) return;
+            exited = true;
+            SystemEvents.SessionEnding -= OnSessionEnding;
             running = false;
             if (Thread.CurrentThread != renderThread) renderThread.Join();
             UnhookWindowsHookEx(hook);
