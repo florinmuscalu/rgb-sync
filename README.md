@@ -8,8 +8,11 @@ RGB Sync is a Windows tray app that runs the same lighting effects on a HyperX A
 |---|---|---|
 | HyperX Alloy Origins 65 (HP edition) | `03F0:038F` | 77 keys, per-key RGB |
 | Razer Abyssus Lite | `1532:0074` | Logo, single RGB zone |
+| Lenovo Legion M600 Wireless (on its dongle) | `17EF:60E6` | Scroll wheel only; body LED not supported yet |
 
-The USB IDs are hard-coded, so other models are not detected.
+The USB IDs are hard-coded, so other models are not detected. The app drives whichever of these devices are plugged in.
+
+The M600 saves every lighting command to its own memory, so the app can't stream colors to it. It changes only when you pick a new effect or color, and it uses its own built-in mode: breathing for Breathe, rainbow for Rainbow wave, and a static color for Solid and Ripple. Its animation runs on the mouse, so it doesn't stay in step with the keyboard, and Exit leaves the last setting in place.
 
 ## Features
 

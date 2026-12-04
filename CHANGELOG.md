@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 The format is based on Keep a Changelog, and this project uses Semantic Versioning (major.minor.patch).
 
+## [0.2.0] - 2026-12-04
+
+### Added
+- Lenovo Legion M600 Wireless (on its dongle) support for the scroll-wheel LED. It follows the chosen effect with the mouse's own static, breathing and rainbow modes, and updates only when you change the effect or color, because the mouse saves each change to its memory.
+- PROTOCOL.md documents the Legion M600 lighting command. The body LED is not supported yet.
+
 ## [0.1.1] - 2026-12-02
 
 ### Fixed
