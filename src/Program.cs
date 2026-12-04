@@ -31,6 +31,7 @@ namespace RgbSync
 
         readonly DeviceLink<HyperXKeyboard> keyboard;
         readonly DeviceLink<RazerMouse> mouse;
+        readonly DeviceLink<LegionM600> legion;
         readonly NotifyIcon tray;
         readonly Thread renderThread;
         readonly ConcurrentQueue<int> keyPresses = new ConcurrentQueue<int>();
@@ -39,6 +40,7 @@ namespace RgbSync
         readonly string logPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "rgb-sync.log");
 
         volatile Effect effect;
+        volatile LegionSetting legionWanted;
         volatile bool running = true;
         Rgb color;
         string effectName;
@@ -47,6 +49,7 @@ namespace RgbSync
         {
             keyboard = new DeviceLink<HyperXKeyboard>("Keyboard", () => new HyperXKeyboard(), Log);
             mouse = new DeviceLink<RazerMouse>("Mouse", () => new RazerMouse(), Log);
+            legion = new DeviceLink<LegionM600>("Legion M600", () => new LegionM600(), Log);
 
             var menu = new ContextMenuStrip();
             foreach (string name in EffectNames)
@@ -94,6 +97,13 @@ namespace RgbSync
                 case "Rainbow wave": effect = new RainbowWaveEffect(); break;
                 case "Ripple": effect = new RippleEffect(color); break;
                 default: throw new ArgumentException("Unknown effect " + name);
+            }
+            // The M600 cannot take per-frame colors, so it gets the closest built-in mode.
+            switch (name)
+            {
+                case "Breathe": legionWanted = new LegionSetting(LegionMode.Breathing, color); break;
+                case "Rainbow wave": legionWanted = new LegionSetting(LegionMode.Rainbow, color); break;
+                default: legionWanted = new LegionSetting(LegionMode.Static, color); break;
             }
             effectName = name;
             Settings.Save(effectName, color);
@@ -144,6 +154,13 @@ namespace RgbSync
                     {
                         try { m.SetColor(mouseColor); }
                         catch (InvalidOperationException ex) { mouse.Lost(ex); }
+                    }
+                    LegionM600 lg = legion.Device;
+                    LegionSetting want = legionWanted;
+                    if (lg != null && lg.Applied != want)
+                    {
+                        try { lg.Apply(want); }
+                        catch (InvalidOperationException ex) { legion.Lost(ex); }
                     }
 
                     frames++;
@@ -204,6 +221,7 @@ namespace RgbSync
             }
             keyboard.Dispose();
             mouse.Dispose();
+            legion.Dispose();
             tray.Visible = false;
             base.ExitThreadCore();
         }

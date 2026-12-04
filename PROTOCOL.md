@@ -1,6 +1,6 @@
 # Device protocols
 
-Both devices take plain Windows HID feature reports (`HidD_SetFeature` / `HidD_GetFeature`). No vendor software or driver is involved.
+All devices are driven with plain Windows HID calls, with no vendor software or driver. The keyboard and the Razer take feature reports (`HidD_SetFeature` / `HidD_GetFeature`); the Legion M600 takes output reports through `WriteFile`.
 
 ## Razer Abyssus Lite (1532:0074)
 
@@ -74,3 +74,38 @@ Each frame is six feature reports. The first is an init report with byte[1]=0x04
 Resend frames at least every 50 ms or so. When they stop, the keyboard goes back to its own lighting, so it needs no restore step. The app sends a frame every 25 ms. None of these reports writes to flash.
 
 The LED index for each key is in `src/HyperXKeyboard.cs` (`Layout` and `VirtualKeyToLed`).
+
+## Lenovo Legion M600 Wireless, on its dongle (17EF:60E6)
+
+Not in OpenRGB. It accepts the lighting command of the Legion M300 (OpenRGB's `LenovoM300Controller`, PID 60E4). Probed on 2026-12-04, with the mouse on its 2.4 GHz dongle.
+
+### Interface
+
+USB interface 2. Windows reports it as usage page 0x0001, usage 0x0000, with 65-byte input and output reports (report ID 0 plus 64 bytes). It has no value or button caps, and it opens read/write.
+
+Send with `WriteFile` (interrupt OUT). `HidD_SetOutputReport` fails with error 31.
+
+The mouse also sends status reports on this interface without being asked. Byte 1 is the report type:
+
+| Report | Seen | Probably |
+|---|---|---|
+| `0A 01 00 0x` | on wake and clicks | link or wake state |
+| `04 00 00 00 35 00 35` | repeatedly | DPI |
+| `0D 01 1B` | once | battery (27%) |
+| `0E 01 01` | after a rejected lighting command | error |
+
+### Lighting command (0x25)
+
+Header: byte[1]=0x25, byte[3]=0x01, byte[4]=0x01, byte[5]=0x0C. Bytes 3 and 4 = `01 01` address the scroll-wheel LED. byte[0x40] is a checksum: the sum of bytes 0 up to the end of the mode data, mod 256.
+
+| Mode | Bytes | Checksum over |
+|---|---|---|
+| Static | [6]=0x03, [7]=brightness (0x01..0x64), [9..11]=R G B | 0..0x0B |
+| Breathing | [6]=0x02, [7]=0x64, [9]=0x02, [10]=0x03, [0x0C..0x0E]=color 1, [0x0F..0x11]=color 2 | 0..0x11 |
+| Rainbow | [6]=0x01, [7]=0x64, [9]=0x0A | 0..0x09 |
+
+The reply is `25 01 ..` (the echoed command, then status 0x01).
+
+- The setting is saved to flash: a static color survived switching the mouse off and on, so never stream colors to it. Send only when the setting changes.
+- The body LED is unknown. byte[4]=0x02, byte[3]=0x02 and byte[4]=0x00 were all followed by the `0E 01 01` error report, and nothing changed. A USB capture of Lenovo's own software is the way to find it.
+- Breathing and Rainbow use the M300 layout and have not been confirmed on the M600 yet.
