@@ -65,7 +65,7 @@ namespace RgbSync
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Exit", null, (s, e) => ExitThread());
 
-            tray = new NotifyIcon { Icon = SystemIcons.Application, Text = "RGB Sync", ContextMenuStrip = menu, Visible = true };
+            tray = new NotifyIcon { Icon = LoadAppIcon(), Text = "RGB Sync", ContextMenuStrip = menu, Visible = true };
 
             color = Settings.LoadColor(new Rgb(0, 160, 255));
             SelectEffect(Settings.LoadEffect("Solid"));
@@ -200,6 +200,13 @@ namespace RgbSync
             if (code >= 0 && (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN))
                 keyPresses.Enqueue(Marshal.ReadInt32(lParam));
             return CallNextHookEx(hook, code, wParam, lParam);
+        }
+
+        // Loads the embedded app.ico at the tray's small-icon size, so it isn't scaled down from 32px.
+        static Icon LoadAppIcon()
+        {
+            using (Stream s = typeof(TrayApp).Assembly.GetManifestResourceStream("app.ico"))
+                return new Icon(s, SystemInformation.SmallIconSize);
         }
 
         bool exited;
