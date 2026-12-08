@@ -17,6 +17,7 @@ The M600 saves every lighting command to its own memory, so the app can't stream
 ## Features
 
 - Four effects: Solid, Breathe, Rainbow wave and Ripple. Ripple sends a ring out from each key you press.
+- While Caps Lock is on, the Caps Lock key lights up white.
 - The app places the mouse just to the right of the keyboard and computes one color field for both, so a rainbow wave or a ripple ring reaches the mouse after it crosses the keyboard.
 - The effect and color you pick are saved and come back on the next start.
 - A "Start with Windows" menu item adds the app to your sign-in startup.
