@@ -11,6 +11,7 @@ namespace RgbSync
     {
         public const ushort Vid = 0x03F0, Pid = 0x038F;
         public const int LedCount = 77;
+        public const int CapsLockLed = 30;
         const int ReportLength = 65, SlotsPerPacket = 16, Packets = 5;
 
         readonly SafeFileHandle handle;

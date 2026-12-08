@@ -141,6 +141,8 @@ namespace RgbSync
                             fx.KeyPressed(HyperXKeyboard.Layout[led], t);
                     }
                     foreach (var kv in HyperXKeyboard.Layout) leds[kv.Key] = fx.ColorAt(kv.Value, t);
+                    // Direct mode hides the keyboard's own Caps Lock indicator, so the app draws it.
+                    if (Control.IsKeyLocked(Keys.CapsLock)) leds[HyperXKeyboard.CapsLockLed] = new Rgb(255, 255, 255);
                     Rgb mouseColor = fx.ColorAt(MousePos, t);
 
                     HyperXKeyboard kb = keyboard.Device;

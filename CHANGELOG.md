@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 The format is based on Keep a Changelog, and this project uses Semantic Versioning (major.minor.patch).
 
+## [0.3.0] - 2026-12-08
+
+### Added
+- The app has its own icon in the tray and in Explorer, in place of the standard Windows one.
+
+### Fixed
+- The Caps Lock key now lights white while Caps Lock is on. Before, the effects covered the keyboard's own indicator.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added
